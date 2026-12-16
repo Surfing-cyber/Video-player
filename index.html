@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>Custom JS Video Player</title>
   <style>
-    .player { max-width: 640px; background: #111; color: #fff; font-family: sans-serif; }
+    .player { max-width: 840px; background: #111; color: #fff; font-family: sans-serif; }
     video { width: 100%; display: block; }
     .controls { display: flex; align-items: center; gap: 10px; padding: 10px; }
     input[type="range"] { flex: 1; cursor: pointer; }
@@ -20,6 +20,7 @@
     <span id="timeDisplay">0:00 / 0:00</span>
     <button id="muteBtn">Mute</button>
     <button id="fsBtn">Fullscreen</button>
+    <button id="sleepBtn">Sleep</button>
   </div>
 </div>
 
@@ -30,6 +31,7 @@
   const timeDisplay = document.getElementById('timeDisplay');
   const muteBtn = document.getElementById('muteBtn');
   const fsBtn = document.getElementById('fsBtn');
+  const sleepBtn = document.getElementById('sleepBtn');
 
   // Toggle Play / Pause
   playBtn.addEventListener('click', () => {
