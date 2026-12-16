@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Custom JS Video Player</title>
+
+  <style>
+    .player {
+      max-width: 1240px;
+      background: #111;
+      color: #fff;
+      font-family: sans-serif;
+    }
+
+    video {
+      width: 100%;
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .playlist {
+      padding: 10px;
+      background: #222;
+    }
+
+    .playlist button {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 5px;
+      background: #333;
+      color: white;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .playlist button.active {
+      background: #087bda;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="player">
+
+  <video id="video" preload="metadata">
+    Your browser does not support video.
+  </video>
+
+  <div class="controls">
+    <button id="playBtn">Play</button>
+
+    <input type="range" id="seekBar"
+           value="0" min="0" step="0.1">
+
+    <span id="timeDisplay">0:00 / 0:00</span>
+
+    <button id="muteBtn">Mute</button>
+    <button id="fsBtn">Fullscreen</button>
+    <button id="sleepBtn">Sleep</button>
+  </div>
+
+  <div class="playlist" id="playlist"></div>
+
+</div>
+
+<script>
+
+  // ADD YOUR VIDEOS HERE
+  const videos = [
+    {
+      title: "Skycam Video",
+      src: "Skycam-video.mp4"
+    },
+    {
+      title: "Video 2",
+      src: "video2.mp4"
+    },
+    {
+      title: "Video 3",
+      src: "video3.mp4"
+    },
+    {
+      title: "Video 4",
+      src: "video4.mp4"
+    }
+  ];
+
+  const video = document.getElementById('video');
+  const playBtn = document.getElementById('playBtn');
+  const seekBar = document.getElementById('seekBar');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const muteBtn = document.getElementById('muteBtn');
+  const fsBtn = document.getElementById('fsBtn');
+  const sleepBtn = document.getElementById('sleepBtn');
+  const playlist = document.getElementById('playlist');
+
+  let currentVideo = 0;
+
+  // BUILD PLAYLIST
+  function buildPlaylist() {
+    playlist.innerHTML = '';
+
+    videos.forEach((item, index) => {
+      const btn = document.createElement('button');
+
+      btn.textContent = item.title;
+
+      if (index === currentVideo) {
+        btn.classList.add('active');
+      }
+
+      btn.addEventListener('click', () => {
+        loadVideo(index, true);
+      });
+
+      playlist.appendChild(btn);
+    });
+  }
+
+  // LOAD VIDEO
+  function loadVideo(index, autoplay = false) {
+    if (index < 0 || index >= videos.length) return;
+
+    currentVideo = index;
+
+    video.pause();
+    video.src = videos[index].src;
+    video.load();
+
+    playBtn.textContent = 'Play';
+    seekBar.value = 0;
+
+    buildPlaylist();
+
+    if (autoplay) {
+      video.play().catch(error => {
+        console.log('Playback could not start:', error);
+      });
+    }
+  }
+
+  // SLEEP BUTTON
+  sleepBtn.addEventListener('click', () => {
+    setTimeout(() => {
+      video.pause();
+      playBtn.textContent = 'Play';
+    }, 3000);
+  });
+
+  // PLAY / PAUSE
+  playBtn.addEventListener('click', () => {
+    if (video.paused) {
+      video.play();
+    } else {
+      video.pause();
+    }
+  });
+
+  video.addEventListener('play', () => {
+    playBtn.textContent = 'Pause';
+  });
+
+  video.addEventListener('pause', () => {
+    playBtn.textContent = 'Play';
+  });
+
+  // VIDEO METADATA
+  video.addEventListener('loadedmetadata', () => {
+    seekBar.max = video.duration;
+    updateTime();
+  });
+
+  // UPDATE PROGRESS
+  video.addEventListener('timeupdate', () => {
+    seekBar.value = video.currentTime;
+    updateTime();
+  });
+
+  // SEEK VIDEO
+  seekBar.addEventListener('input', () => {
+    video.currentTime = seekBar.value;
+  });
+
+  // MUTE
+  muteBtn.addEventListener('click', () => {
+    video.muted = !video.muted;
+    muteBtn.textContent = video.muted ? 'Unmute' : 'Mute';
+  });
+
+  // FULLSCREEN
+  fsBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      video.parentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  });
+
+  // AUTOMATICALLY PLAY NEXT VIDEO
+  video.addEventListener('ended', () => {
+    if (currentVideo < videos.length - 1) {
+      loadVideo(currentVideo + 1, true);
+    }
+  });
+
+  // TIME DISPLAY
+  function updateTime() {
+    const format = (sec) => {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60)
+        .toString().padStart(2, '0');
+
+      return `${m}:${s}`;
+    };
+
+    timeDisplay.textContent =
+      `${format(video.currentTime)} / ${format(video.duration || 0)}`;
+  }
+
+  // INITIALIZE
+  buildPlaylist();
+  loadVideo(0);
+
+</script>
+
+</body>
+</html>
