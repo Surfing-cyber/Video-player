@@ -33,6 +33,15 @@
   const fsBtn = document.getElementById('fsBtn');
   const sleepBtn = document.getElementById('sleepBtn');
 
+sleepBtn.addEventListener('click', () =>{
+  setTimeout(() => {
+    video.pause();
+    //console.log("Runs after 3 seconds");
+  }, 3000);
+});
+
+
+  
   // Toggle Play / Pause
   playBtn.addEventListener('click', () => {
     if (video.paused) {
